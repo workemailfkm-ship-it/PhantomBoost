@@ -12,7 +12,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          if [ -f PhantomBoost-Source.zip ]; then unzip -q PhantomBoost-Source.zip; fi
+          for z in ./*.zip; do [ -f "$z" ] && unzip -qo "$z"; done
           F=$(find . -name build.gradle -not -path './.git/*' | head -1)
           if [ -z "$F" ]; then echo "No build.gradle found. Files in repo:"; find . -not -path './.git/*' | head -50; exit 1; fi
           cd "$(dirname "$F")"
