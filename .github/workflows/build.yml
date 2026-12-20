@@ -5,16 +5,23 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q PhantomBoost-Source.zip
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.2.0 }
-      - run: cd PhantomBoost && gradle build --stacktrace 2>&1 | tee ../build.log
+      - name: Build
+        shell: bash
+        run: |
+          if [ -f PhantomBoost-Source.zip ]; then unzip -q PhantomBoost-Source.zip; fi
+          F=$(find . -name build.gradle -not -path './.git/*' | head -1)
+          if [ -z "$F" ]; then echo "No build.gradle found. Files in repo:"; find . -not -path './.git/*' | head -50; exit 1; fi
+          cd "$(dirname "$F")"
+          pwd; ls
+          gradle build --stacktrace > "$GITHUB_WORKSPACE/build.log" 2>&1 || { tail -150 "$GITHUB_WORKSPACE/build.log"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: result
           path: |
             build.log
-            PhantomBoost/build/libs/*.jar
+            **/build/libs/*.jar
